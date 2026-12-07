@@ -1,6 +1,6 @@
 #include "Features.h"
 
-// ==================== SINKRONISASI MLL <-> BST ====================
+//  MLL & BST
 
 bool tambahMahasiswaLengkap(ListMahasiswa &LM, adrBST &root, DataMahasiswa data) {
 /* I.S. LM dan root terdefinisi (mungkin kosong), data terdefinisi
@@ -20,7 +20,7 @@ bool ubahTargetSidangLengkap(ListMahasiswa &LM, adrBST &root, string nim, int ta
     return false;
 }
 
-// ==================== FUNGSIONALITAS KHUSUS WAJIB ====================
+// FUNGSI WAJIB
 
 bool tetapkanPembimbing(ListDosen &LD, ListMahasiswa LM, string nip, string nim, int peran) {
 /* I.S. LD dan LM terdefinisi, nip, nim, dan peran (1 atau 2) terdefinisi
@@ -54,7 +54,7 @@ void tampilkanDosenKuotaTersedia(ListDosen LD) {
    F.S. menampilkan seluruh dosen yang countMhsByDosen(D) < kuotaBimbingan beserta sisa kuotanya */
 }
 
-// ==================== FITUR SARAN (NILAI TAMBAH) ====================
+// FITUR SARAN
 
 void tampilkanMahasiswaMelewatiTarget(adrBST root, ListDosen LD, int tanggalHariIni, bool &ada) {
 /* I.S. root dan LD terdefinisi, tanggalHariIni (YYYYMMDD) terdefinisi, ada diinisialisasi false dari pemanggil
@@ -66,7 +66,7 @@ void rekomendasiPembimbing(ListDosen LD, string kelompokKeahlian) {
    F.S. menampilkan dosen pada kelompokKeahlian tersebut yang masih memiliki sisa kuota bimbingan */
 }
 
-// ==================== UTILITAS DEMO ====================
+// UNTUK DEMO
 
 void loadDummyData(ListDosen &LD, ListMahasiswa &LM, adrBST &root) {
 /* I.S. LD, LM, dan root terdefinisi
