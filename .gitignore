@@ -1,0 +1,13 @@
+# IDE / Editor
+.vscode/
+*.depend
+*.layout
+
+# Build artifacts & binaries
+.dist/
+bin/
+obj/
+app
+a.out
+*.exe
+*.o
