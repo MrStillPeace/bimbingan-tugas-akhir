@@ -4,6 +4,8 @@ using namespace std;
 
 int main()
 {
-    cout << "Hello world!" << endl;
+    cout << "Akhmad Hafiz" << endl;
+    cout << "Ahmad Rifki" << endl;
+    cout << "Hekal" << endl;
     return 0;
 }
