@@ -214,20 +214,108 @@ void tampilkanDosenKuotaTersedia(ListDosen LD) {
     }
 }
 // FITUR SARAN
-
 void tampilkanMahasiswaMelewatiTarget(adrBST root, ListDosen LD, int tanggalHariIni, bool &ada) {
 /* I.S. root dan LD terdefinisi, tanggalHariIni (YYYYMMDD) terdefinisi, ada diinisialisasi false dari pemanggil
    F.S. menampilkan mahasiswa dengan tanggalTarget < tanggalHariIni dan progres < 100 beserta kedua pembimbingnya; ada bernilai true jika ditemukan */
+    if (root != nullptr) {
+        tampilkanMahasiswaMelewatiTarget(root->left, LD, tanggalHariIni, ada);
+
+        if (root->info != nullptr && root->info->info.tanggalTarget < tanggalHariIni) {
+            // Cek progres terpisah agar subtree kanan tetap dikunjungi jika progres == 100
+            if (root->info->info.progres < 100) {
+                ada = true;
+                cout << "NIM           : " << root->info->info.nim << endl;
+                cout << "Nama          : " << root->info->info.nama << endl;
+                cout << "Judul TA      : " << root->info->info.judulTA << endl;
+                cout << "Progres       : " << root->info->info.progres << "%" << endl;
+                cout << "Target Sidang : ";
+                printFormatTanggal(root->info->info.tanggalTarget);
+                cout << " [TERLAMBAT]" << endl;
+                showPembimbingByMhs(LD, root->info->info.nim);
+                cout << "---------------------------------------------------------" << endl;
+            }
+            tampilkanMahasiswaMelewatiTarget(root->right, LD, tanggalHariIni, ada);
+        }
+    }
 }
 
 void rekomendasiPembimbing(ListDosen LD, string kelompokKeahlian) {
 /* I.S. LD terdefinisi, kelompokKeahlian terdefinisi
    F.S. menampilkan dosen pada kelompokKeahlian tersebut yang masih memiliki sisa kuota bimbingan */
+    if (LD.first == nullptr) {
+        cout << "Data dosen masih kosong." << endl;
+        return;
+    }
+
+    string targetKK = toUpperStr(kelompokKeahlian);
+    adrDosen P = LD.first;
+    int jumlah = 0;
+
+    while (P != nullptr) {
+        int terpakai = countMhsByDosen(P);
+        if (toUpperStr(P->info.kelompokKeahlian) == targetKK && terpakai < P->info.kuotaBimbingan) {
+            int sisa = P->info.kuotaBimbingan - terpakai;
+            jumlah++;
+            cout << jumlah << ". [" << P->info.nip << "] " << P->info.nama
+                 << " | KK: " << P->info.kelompokKeahlian
+                 << " | Terpakai: " << terpakai << "/" << P->info.kuotaBimbingan
+                 << " | Sisa Kuota: " << sisa << endl;
+        }
+        P = P->next;
+    }
+
+    if (jumlah == 0) {
+        cout << "Tidak ada dosen KK " << kelompokKeahlian << " yang kuotanya masih tersedia." << endl;
+    }
 }
 
 // UNTUK DEMO
-
 void loadDummyData(ListDosen &LD, ListMahasiswa &LM, adrBST &root) {
 /* I.S. LD, LM, dan root terdefinisi
    F.S. mengisi 4-5 dosen, 6 mahasiswa (termasuk 2 mahasiswa dengan tanggalTarget sama), serta relasi bimbingan N-to-M */
+    DataDosen dataDosen[5] = {
+        {"D001", "Dr. Budi Santoso, S.T., M.T.", "ICM", 3},
+        {"D002", "Dr. Siti Aminah, S.Kom., M.Sc.", "SIDE", 2},
+        {"D003", "Ir. Andi Wijaya, M.T.", "RPL", 3},
+        {"D004", "Dr. Rina Kusuma, S.T., M.Eng.", "TELE", 2},
+        {"D005", "Hendra Pratama, S.Kom., M.T.", "ICM", 2}
+    };
+
+    for (int i = 0; i < 5; i++) {
+        if (searchDosen(LD, dataDosen[i].nip) == nullptr) {
+            insertLastDosen(LD, alokasiDosen(dataDosen[i]));
+        }
+    }
+
+    // M02 & M03 punya tanggalTarget sama (20261220) untuk demo key kembar BST
+    DataMahasiswa dataMhs[6] = {
+        {"103012500001", "Raka Pratama", "Deteksi Anomali Jaringan", 100, 20261205},
+        {"103012500002", "Nadia Putri", "Sistem Rekomendasi Buku", 75, 20261220},
+        {"103012500003", "Dimas Saputra", "Analisis Sentimen Ulasan", 40, 20261220},
+        {"103012500004", "Larasati Dewi", "Optimasi Routing IoT", 60, 20261210},
+        {"103012500005", "Fajar Nugroho", "Chatbot Layanan Akademik", 100, 20261215},
+        {"103012500006", "Tiara Maharani", "Keamanan API Microservices", 30, 20261225}
+    };
+
+    for (int i = 0; i < 6; i++) {
+        tambahMahasiswaLengkap(LM, root, dataMhs[i]);
+    }
+
+    // Relasi N-to-M (D002 & D004 akan penuh sesuai kuota = 2 untuk uji TC-01)
+    tetapkanPembimbing(LD, LM, "D001", "103012500001", 1);
+    tetapkanPembimbing(LD, LM, "D002", "103012500001", 2);
+
+    tetapkanPembimbing(LD, LM, "D001", "103012500002", 1);
+    tetapkanPembimbing(LD, LM, "D002", "103012500002", 2);
+
+    tetapkanPembimbing(LD, LM, "D003", "103012500003", 1);
+    tetapkanPembimbing(LD, LM, "D004", "103012500003", 2);
+
+    tetapkanPembimbing(LD, LM, "D001", "103012500004", 1);
+    tetapkanPembimbing(LD, LM, "D004", "103012500004", 2);
+
+    tetapkanPembimbing(LD, LM, "D003", "103012500005", 1);
+    tetapkanPembimbing(LD, LM, "D005", "103012500005", 2);
+
+    tetapkanPembimbing(LD, LM, "D005", "103012500006", 1);
 }
