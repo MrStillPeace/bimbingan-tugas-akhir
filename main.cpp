@@ -400,7 +400,7 @@ int main() {
             rekomendasiPembimbing(LD, kk);
         } else if (pilihan == 99) {
             loadDummyData(LD, LM, root);
-            cout << "[BERHASIL] Data dummy dimuat (aman dipanggil ulang tanpa duplikasi)." << endl;
+            cout << "[BERHASIL] Data dummy dimuat" << endl;
         } else if (pilihan == 0) {
             cout << "Program selesai. Terima kasih!" << endl;
         } else {
