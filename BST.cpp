@@ -13,35 +13,43 @@ adrBST alokasiBST(adrMahasiswa mhs) {
 }
 
 void insertNodeBST(adrBST &root, adrBST newNode) {
-    if (root == nullptr) {
-        root = newNode;
-    } else if (newNode->info->info.tanggalTarget < root->info->info.tanggalTarget) {
-        insertNodeBST(root->left, newNode);
-    } else {
-        insertNodeBST(root->right, newNode);
+    if (newNode != nullptr && newNode->info != nullptr) {
+        if (root == nullptr) {
+            root = newNode;
+        } else if (newNode->info->info.tanggalTarget < root->info->info.tanggalTarget) {
+            insertNodeBST(root->left, newNode);
+        } else {
+            insertNodeBST(root->right, newNode);
+        }
     }
 }
 
 adrBST searchNodeBST(adrBST root, int tanggalTarget) {
-    if (root == nullptr || root->info->info.tanggalTarget == tanggalTarget) {
-        return root;
-    } else if (tanggalTarget < root->info->info.tanggalTarget) {
-        return searchNodeBST(root->left, tanggalTarget);
-    } else {
-        return searchNodeBST(root->right, tanggalTarget);
+    adrBST found = nullptr;
+    if (root != nullptr && root->info != nullptr) {
+        if (root->info->info.tanggalTarget == tanggalTarget) {
+            found = root;
+        } else if (tanggalTarget < root->info->info.tanggalTarget) {
+            found = searchNodeBST(root->left, tanggalTarget);
+        } else {
+            found = searchNodeBST(root->right, tanggalTarget);
+        }
     }
+    return found;
 }
 
 adrBST searchExactBST(adrBST root, int tanggalTarget, string nim) {
-    if (root == nullptr) {
-        return nullptr;
-    } else if (root->info->info.tanggalTarget == tanggalTarget && root->info->info.nim == nim) {
-        return root;
-    } else if (tanggalTarget < root->info->info.tanggalTarget) {
-        return searchExactBST(root->left, tanggalTarget, nim);
-    } else {
-        return searchExactBST(root->right, tanggalTarget, nim);
+    adrBST found = nullptr;
+    if (root != nullptr && root->info != nullptr) {
+        if (root->info->info.tanggalTarget == tanggalTarget && root->info->info.nim == nim) {
+            found = root;
+        } else if (tanggalTarget < root->info->info.tanggalTarget) {
+            found = searchExactBST(root->left, tanggalTarget, nim);
+        } else {
+            found = searchExactBST(root->right, tanggalTarget, nim);
+        }
     }
+    return found;
 }
 
 adrBST findMinBST(adrBST root) {
@@ -65,7 +73,7 @@ adrBST findMaxBST(adrBST root) {
 }
 
 void deleteNodeBST(adrBST &root, int tanggalTarget, string nim) {
-    if (root != nullptr) {
+    if (root != nullptr && root->info != nullptr) {
         if (tanggalTarget < root->info->info.tanggalTarget) {
             deleteNodeBST(root->left, tanggalTarget, nim);
         } else if (tanggalTarget > root->info->info.tanggalTarget ||
@@ -73,16 +81,21 @@ void deleteNodeBST(adrBST &root, int tanggalTarget, string nim) {
             deleteNodeBST(root->right, tanggalTarget, nim);
         } else {
             if (root->left == nullptr && root->right == nullptr) {
-                delete root;
+                adrBST temp = root;
                 root = nullptr;
+                temp->info = nullptr;
+                temp->left = nullptr;
+                temp->right = nullptr;
             } else if (root->left == nullptr) {
                 adrBST temp = root;
                 root = root->right;
-                delete temp;
+                temp->right = nullptr;
+                temp->info = nullptr;
             } else if (root->right == nullptr) {
                 adrBST temp = root;
                 root = root->left;
-                delete temp;
+                temp->left = nullptr;
+                temp->info = nullptr;
             } else {
                 adrBST successor = findMinBST(root->right);
                 root->info = successor->info;
@@ -141,26 +154,25 @@ void printPostOrder(adrBST root) {
 }
 
 int heightBST(adrBST root) {
-    int kiri, kanan;
-    if (root == nullptr) {
-        return 0;
-    } else {
-        kiri = heightBST(root->left);
-        kanan = heightBST(root->right);
+    int h = 0;
+    if (root != nullptr) {
+        int kiri = heightBST(root->left);
+        int kanan = heightBST(root->right);
         if (kiri > kanan) {
-            return 1 + kiri;
+            h = 1 + kiri;
         } else {
-            return 1 + kanan;
+            h = 1 + kanan;
         }
     }
+    return h;
 }
 
 int countNodeBST(adrBST root) {
-    if (root == nullptr) {
-        return 0;
-    } else {
-        return 1 + countNodeBST(root->left) + countNodeBST(root->right);
+    int count = 0;
+    if (root != nullptr) {
+        count = 1 + countNodeBST(root->left) + countNodeBST(root->right);
     }
+    return count;
 }
 
 void tampilByTanggalBST(adrBST root, int tanggalTarget, bool &ada) {

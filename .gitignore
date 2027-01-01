@@ -11,3 +11,6 @@ app
 a.out
 *.exe
 *.o
+
+*.docx
+*.pdf
